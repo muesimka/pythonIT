@@ -24,3 +24,20 @@ nav ul li a, nav ul li span, header .action { display: block; padding: 0.5rem; }
 .content textarea { min-height: 12em; resize: vertical; }
 input.danger { color: #cc2f2e; }
 input[type=submit] { align-self: start; min-width: 10em; }
+
+/* Practical work: search, sorting, tags, likes and profiles */
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.filters input[type=search] { flex: 1 1 220px; }
+.filters input, .filters select, .filters button, .inline-form button {
+  padding: .55rem .8rem; border: 1px solid #bbb; border-radius: 4px;
+}
+.inline-form { display: inline; margin: 0; }
+.inline-form button { cursor: pointer; }
+.inline-form button:disabled { opacity: .65; cursor: default; }
+.inline-form button.danger { color: #b42318; }
+.post-actions { display: flex; align-items: center; gap: .8rem; margin: .75rem 0; }
+.tags { margin: .6rem 0; }
+.tag { display: inline-block; margin: 0 .2rem .2rem 0; padding: .15rem .5rem;
+       border-radius: 12px; background: #e8f2f8; color: #24536e; font-size: .9em; }
+.post header { flex-wrap: wrap; gap: .4rem; }
+.post header .action { padding-left: .3rem; }
