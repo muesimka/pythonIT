@@ -37,3 +37,34 @@ def init_app(app):
     """Register database functions with the Flask app."""
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+
+def ensure_schema():
+    """Add the features required by the practical work to an existing database."""
+    db = get_db()
+    tables = {
+        row["name"] for row in db.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    # On a fresh installation the standard `flask init-db` command creates
+    # the tables after the application has been loaded.
+    if "post" not in tables or "user" not in tables:
+        return
+
+    columns = {
+        row["name"] for row in db.execute("PRAGMA table_info(post)").fetchall()
+    }
+    if "tags" not in columns:
+        db.execute("ALTER TABLE post ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS likes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            UNIQUE (post_id, user_id),
+            FOREIGN KEY (post_id) REFERENCES post (id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE CASCADE
+        )
+    """)
+    db.commit()
