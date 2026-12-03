@@ -8,15 +8,33 @@ from flaskr.db import get_db
 
 bp = Blueprint('blog', __name__)
 
+
 @bp.route('/')
 def index():
     db = get_db()
-    posts = db.execute(
-        'SELECT p.id, title, body, created, author_id, username'
-        ' FROM post p JOIN user u ON p.author_id = u.id'
-        ' ORDER BY created DESC'
-    ).fetchall()
-    return render_template('blog/index.html', posts=posts)
+    search = request.args.get('q', '').strip()
+    sort = request.args.get('sort', 'new')
+    order = 'ASC' if sort == 'old' else 'DESC'
+
+    query = (
+        'SELECT p.id, p.title, p.body, p.tags, p.created, p.author_id, '
+        'u.username, COUNT(l.id) AS like_count, '
+        'MAX(CASE WHEN l.user_id = ? THEN 1 ELSE 0 END) AS liked '
+        'FROM post p JOIN user u ON p.author_id = u.id '
+        'LEFT JOIN likes l ON l.post_id = p.id '
+    )
+    params = [g.user['id'] if g.user else -1]
+    if search:
+        query += 'WHERE p.title LIKE ? '
+        params.append(f'%{search}%')
+    query += (
+        'GROUP BY p.id ORDER BY p.created ' + order + ', p.id ' + order
+    )
+    posts = db.execute(query, params).fetchall()
+    return render_template(
+        'blog/index.html', posts=posts, search=search, sort=sort
+    )
+
 
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
@@ -24,6 +42,7 @@ def create():
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
+        tags = request.form.get('tags', '').strip()
         error = None
 
         if not title:
@@ -34,20 +53,20 @@ def create():
         else:
             db = get_db()
             db.execute(
-                'INSERT INTO post (title, body, author_id)'
-                ' VALUES (?, ?, ?)',
-                (title, body, g.user['id'])
+                'INSERT INTO post (title, body, tags, author_id) '
+                'VALUES (?, ?, ?, ?)',
+                (title, body, tags, g.user['id'])
             )
             db.commit()
             return redirect(url_for('blog.index'))
 
     return render_template('blog/create.html')
 
+
 def get_post(id, check_author=True):
     post = get_db().execute(
-        'SELECT p.id, title, body, created, author_id, username'
-        ' FROM post p JOIN user u ON p.author_id = u.id'
-        ' WHERE p.id = ?',
+        'SELECT p.id, title, body, tags, created, author_id, username '
+        'FROM post p JOIN user u ON p.author_id = u.id WHERE p.id = ?',
         (id,)
     ).fetchone()
 
@@ -59,6 +78,21 @@ def get_post(id, check_author=True):
 
     return post
 
+
+@bp.route('/<int:id>/like', methods=('POST',))
+@login_required
+def like(id):
+    get_post(id, check_author=False)
+    db = get_db()
+    # A user can like a post only once; the UNIQUE constraint enforces this too.
+    db.execute(
+        'INSERT OR IGNORE INTO likes (post_id, user_id) VALUES (?, ?)',
+        (id, g.user['id'])
+    )
+    db.commit()
+    return redirect(request.referrer or url_for('blog.index'))
+
+
 @bp.route('/<int:id>/update', methods=('GET', 'POST'))
 @login_required
 def update(id):
@@ -67,6 +101,7 @@ def update(id):
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
+        tags = request.form.get('tags', '').strip()
         error = None
 
         if not title:
@@ -77,20 +112,42 @@ def update(id):
         else:
             db = get_db()
             db.execute(
-                'UPDATE post SET title = ?, body = ?'
-                ' WHERE id = ?',
-                (title, body, id)
+                'UPDATE post SET title = ?, body = ?, tags = ? WHERE id = ?',
+                (title, body, tags, id)
             )
             db.commit()
             return redirect(url_for('blog.index'))
 
     return render_template('blog/update.html', post=post)
 
+
 @bp.route('/<int:id>/delete', methods=('POST',))
 @login_required
 def delete(id):
     get_post(id)
     db = get_db()
+    db.execute('DELETE FROM likes WHERE post_id = ?', (id,))
     db.execute('DELETE FROM post WHERE id = ?', (id,))
     db.commit()
     return redirect(url_for('blog.index'))
+
+
+@bp.route('/user/<username>')
+def user_posts(username):
+    db = get_db()
+    author = db.execute(
+        'SELECT id, username FROM user WHERE username = ?', (username,)
+    ).fetchone()
+    if author is None:
+        abort(404)
+
+    posts = db.execute(
+        'SELECT p.id, p.title, p.body, p.tags, p.created, p.author_id, '
+        'u.username, COUNT(l.id) AS like_count, '
+        'MAX(CASE WHEN l.user_id = ? THEN 1 ELSE 0 END) AS liked '
+        'FROM post p JOIN user u ON p.author_id = u.id '
+        'LEFT JOIN likes l ON l.post_id = p.id '
+        'WHERE p.author_id = ? GROUP BY p.id ORDER BY p.created DESC',
+        (g.user['id'] if g.user else -1, author['id'])
+    ).fetchall()
+    return render_template('blog/profile.html', author=author, posts=posts)
