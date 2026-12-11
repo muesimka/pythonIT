@@ -41,3 +41,10 @@ input[type=submit] { align-self: start; min-width: 10em; }
        border-radius: 12px; background: #e8f2f8; color: #24536e; font-size: .9em; }
 .post header { flex-wrap: wrap; gap: .4rem; }
 .post header .action { padding-left: .3rem; }
+
+.tag-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1rem; }
+.content form .tag-option {
+  display: inline-flex; align-items: center; gap: .35rem;
+  margin: 0; font-weight: normal;
+}
+.tag-option input { margin: 0; }
