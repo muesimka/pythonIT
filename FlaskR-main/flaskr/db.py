@@ -68,3 +68,51 @@ def ensure_schema():
         )
     """)
     db.commit()
+
+
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS tags (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE NOT NULL
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS post_tags (
+            post_id INTEGER NOT NULL,
+            tag_id INTEGER NOT NULL,
+            PRIMARY KEY (post_id, tag_id),
+            FOREIGN KEY (post_id) REFERENCES post (id) ON DELETE CASCADE,
+            FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE
+        )
+    """)
+
+    default_tags = (
+        "Python", "Flask", "SQLite", "HTML", "CSS",
+        "JavaScript", "Веб-разработка"
+    )
+    db.executemany(
+        "INSERT OR IGNORE INTO tags (name) VALUES (?)",
+        [(name,) for name in default_tags]
+    )
+
+    # Переносим ранее сохранённые теги из текстового поля в новую связь.
+    if "tags" in columns:
+        legacy_posts = db.execute(
+            "SELECT id, tags FROM post WHERE tags IS NOT NULL AND tags != ''"
+        ).fetchall()
+        for post in legacy_posts:
+            for name in (item.strip() for item in post["tags"].split(",")):
+                if not name:
+                    continue
+                db.execute(
+                    "INSERT OR IGNORE INTO tags (name) VALUES (?)", (name,)
+                )
+                tag = db.execute(
+                    "SELECT id FROM tags WHERE name = ?", (name,)
+                ).fetchone()
+                db.execute(
+                    "INSERT OR IGNORE INTO post_tags (post_id, tag_id) "
+                    "VALUES (?, ?)",
+                    (post["id"], tag["id"])
+                )
+    db.commit()
