@@ -11,9 +11,16 @@
       value="{{ request.form.get('title', post['title']) }}" required>
     <label for="body">Текст</label>
     <textarea name="body" id="body">{{ request.form.get('body', post['body']) }}</textarea>
-    <label for="tags">Теги (через запятую)</label>
-    <input name="tags" id="tags"
-      value="{{ request.form.get('tags', post['tags']) }}">
+    <label>Выберите теги</label>
+    <div class="tag-options">
+      {% for tag in available_tags %}
+        <label class="tag-option">
+          <input type="checkbox" name="tags" value="{{ tag['id'] }}"
+                 {% if tag['id'] in selected_tags %}checked{% endif %}>
+          {{ tag['name'] }}
+        </label>
+      {% endfor %}
+    </div>
     <input type="submit" value="Сохранить">
   </form>
 {% endblock %}
