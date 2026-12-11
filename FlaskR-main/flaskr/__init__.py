@@ -28,6 +28,10 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
+    # Поддерживаем существующую базу и создаём таблицы тегов при запуске.
+    with app.app_context():
+        db.ensure_schema()
+
 
     from . import auth
     app.register_blueprint(auth.bp)
