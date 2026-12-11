@@ -40,10 +40,10 @@
         {% endif %}
       </header>
       <p class="body">{{ post['body'] }}</p>
-      {% if post['tag_names'] %}
+      {% if tags_by_post[post['id']] %}
         <p class="tags"><strong>Теги:</strong>
-          {% for tag in post['tag_names'].split(',') %}
-            <span class="tag">{{ tag.strip() }}</span>
+          {% for tag_name in tags_by_post[post['id']] %}
+            <span class="tag">{{ tag_name }}</span>
           {% endfor %}
         </p>
       {% endif %}
