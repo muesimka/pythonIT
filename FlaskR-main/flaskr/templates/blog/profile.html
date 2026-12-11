@@ -18,7 +18,13 @@
         {% endif %}
       </header>
       <p class="body">{{ post['body'] }}</p>
-      {% if post['tags'] %}<p class="tags"><strong>Теги:</strong> {{ post['tags'] }}</p>{% endif %}
+      {% if post['tag_names'] %}
+        <p class="tags"><strong>Теги:</strong>
+          {% for tag in post['tag_names'].split(',') %}
+            <span class="tag">{{ tag.strip() }}</span>
+          {% endfor %}
+        </p>
+      {% endif %}
       <p>♥ {{ post['like_count'] }}</p>
     </article>
     {% if not loop.last %}<hr>{% endif %}
