@@ -1,0 +1,97 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f4;
+    color: #242424;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+a {
+    color: #24674f;
+}
+
+section {
+    background: white;
+    padding: 18px;
+    margin-top: 20px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+input {
+    font: inherit;
+    padding: 8px;
+    border: 1px solid #bcbcbc;
+    border-radius: 4px;
+    min-width: 0;
+}
+
+input:not([type="file"]) {
+    flex: 1 1 130px;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+button {
+    background: #28775b;
+    color: white;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #205943;
+}
+
+.delete {
+    background: #a63d3d;
+}
+
+.delete:hover {
+    background: #873333;
+}
+
+.item {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+.id {
+    color: #666;
+}
+
+.images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.images img {
+    width: 120px;
+    height: 100px;
+    object-fit: contain;
+    border: 1px solid #ddd;
+}

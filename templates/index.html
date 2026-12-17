@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FastAPI CRUD</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>FastAPI CRUD</h1>
+    <p>
+        <a href="/docs">Swagger API</a> ·
+        <a href="/user">Пользователь и предметы</a>
+    </p>
+
+    <section>
+        <h2>Добавить предмет</h2>
+        <form onsubmit="saveItem(event)">
+            <input name="name" placeholder="Название" aria-label="Название" required maxlength="100">
+            <input name="description" placeholder="Описание" aria-label="Описание" maxlength="1000">
+            <button type="submit">Добавить</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Список предметов</h2>
+        {% for item in items %}
+        <form class="item" onsubmit="saveItem(event, {{ item.id }})">
+            <span class="id">#{{ item.id }}</span>
+            <input name="name" value="{{ item.name }}" aria-label="Название" required maxlength="100">
+            <input name="description" value="{{ item.description }}" aria-label="Описание" maxlength="1000">
+            <button type="submit">Сохранить</button>
+            <button type="button" class="delete" onclick="deleteItem({{ item.id }})">Удалить</button>
+        </form>
+        {% else %}
+        <p>Пока нет предметов.</p>
+        {% endfor %}
+    </section>
+
+    <section id="files">
+        <h2>Загрузка изображения</h2>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".png,.jpg,.jpeg" required>
+            <button type="submit">Загрузить</button>
+        </form>
+
+        <div class="images">
+            {% for image in images %}
+            <a href="/uploads/{{ image.name }}">
+                <img src="/uploads/{{ image.name }}" alt="Загруженное изображение">
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <script>
+        async function saveItem(event, id = 0) {
+            event.preventDefault();
+            let form = event.target;
+            let data = {
+                name: form.elements["name"].value,
+                description: form.elements["description"].value
+            };
+
+            let url = "/items/";
+            let method = "POST";
+            if (id !== 0) {
+                url += id;
+                method = "PUT";
+            }
+
+            let response = await fetch(url, {
+                method: method,
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert("Проверьте данные предмета");
+            }
+        }
+
+        async function deleteItem(id) {
+            if (confirm("Удалить предмет?")) {
+                let response = await fetch("/items/" + id, {
+                    method: "DELETE"
+                });
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert("Не удалось удалить предмет");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
