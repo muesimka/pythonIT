@@ -1,4 +1,0 @@
-items = {"1": 1, "2": 2, "3": 3}
-
-for key, value in items.items():
-    print(f"{key}: {value}")
