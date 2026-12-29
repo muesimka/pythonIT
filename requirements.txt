@@ -4,3 +4,4 @@ pydantic
 Jinja2
 python-multipart
 redis
+sqlmodel
